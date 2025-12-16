@@ -33,7 +33,6 @@ namespace report_feedbackdashboard\event;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class feedbackdashboard_report_viewed extends \core\event\base {
-
     /**
      * Init method.
      *
@@ -70,5 +69,4 @@ class feedbackdashboard_report_viewed extends \core\event\base {
     public function get_url() {
         return new \moodle_url('/report/feedbackdashboard/index.php', ['id' => $this->courseid]);
     }
-
 }

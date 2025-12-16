@@ -33,7 +33,7 @@
 function report_feedbackdashboard_get_assignments($courseids) {
     global $DB;
 
-    list($insql, $inparams) = $DB->get_in_or_equal($courseids, SQL_PARAMS_QM, '', 1);
+    [$insql, $inparams] = $DB->get_in_or_equal($courseids, SQL_PARAMS_QM, '', 1);
     $params = [] + $inparams;
 
     $sql = "SELECT FLOOR( 1 + RAND( ) *5000 ) id, a.id, a.name, cm.id AS cm, a.course,
@@ -69,7 +69,7 @@ function report_feedbackdashboard_get_assignments($courseids) {
 function report_feedbackdashboard_get_turnitin_feedback($assignmentids) {
     global $DB, $USER;
 
-    list($insql, $inparams) = $DB->get_in_or_equal($assignmentids, SQL_PARAMS_QM, '', 1);
+    [$insql, $inparams] = $DB->get_in_or_equal($assignmentids, SQL_PARAMS_QM, '', 1);
     $params = [] + $inparams;
 
     $sql = "SELECT gi.iteminstance AS 'id', p.gm_feedback AS 'feedback', p.externalid, pu.turnitin_uid
@@ -96,7 +96,7 @@ function report_feedbackdashboard_get_turnitin_feedback($assignmentids) {
 function report_feedbackdashboard_get_feedback_comments($assignmentids) {
     global $DB, $USER;
 
-    list($insql, $inparams) = $DB->get_in_or_equal($assignmentids, SQL_PARAMS_QM, '', 1);
+    [$insql, $inparams] = $DB->get_in_or_equal($assignmentids, SQL_PARAMS_QM, '', 1);
     $params = [] + $inparams;
 
     $sql = "SELECT c.assignment AS 'id', c.commenttext
@@ -117,7 +117,7 @@ function report_feedbackdashboard_get_feedback_comments($assignmentids) {
 function report_feedbackdashboard_get_feedback_files($assignmentids) {
     global $DB, $USER;
 
-    list($insql, $inparams) = $DB->get_in_or_equal($assignmentids, SQL_PARAMS_QM, '', 1);
+    [$insql, $inparams] = $DB->get_in_or_equal($assignmentids, SQL_PARAMS_QM, '', 1);
     $params = [] + $inparams;
 
     $sql = "SELECT f.assignment AS 'id', f.numfiles
@@ -139,7 +139,7 @@ function report_feedbackdashboard_get_feedback_files($assignmentids) {
 function report_feedbackdashboard_get_submission_status($assignmentids) {
     global $DB, $USER;
 
-    list($insql, $inparams) = $DB->get_in_or_equal($assignmentids, SQL_PARAMS_QM, '', 1);
+    [$insql, $inparams] = $DB->get_in_or_equal($assignmentids, SQL_PARAMS_QM, '', 1);
     $params = [] + $inparams;
 
     $sql = "SELECT assignment, timemodified, status
@@ -160,7 +160,7 @@ function report_feedbackdashboard_get_submission_status($assignmentids) {
 function report_feedbackdashboard_get_tutor_data($assignmentids) {
     global $DB;
 
-    list($inorequalsql, $inparams) = $DB->get_in_or_equal($assignmentids);
+    [$inorequalsql, $inparams] = $DB->get_in_or_equal($assignmentids);
     $params = [] + $inparams;
 
     $sql = "SELECT a.id, cm.id cm, a.name, a.duedate, c.id course, c.shortname,
@@ -234,25 +234,32 @@ function report_feedbackdashboard_get_tutor_data($assignmentids) {
  * @param array $submission List of Submission data for course
  * @return html_table HTML output of Course Feedback table
  */
-function report_feedbackdashboard_create_student_table($course, $assignments, $turnitinfeedback, $feedbackcomments,
-    $feedbackfiles, $submission) {
+function report_feedbackdashboard_create_student_table(
+    $course,
+    $assignments,
+    $turnitinfeedback,
+    $feedbackcomments,
+    $feedbackfiles,
+    $submission
+) {
     global $CFG, $USER;
 
     $txt = get_strings(
-            [
-                'assignmentname',
-                'duedate',
-                'datesubmitted',
-                'gradeddate',
-                'feedback',
-                'grade',
-                'emptycell',
-                'nosubmitteddate',
-                'feedbackturnitin',
-                'feedbackfile',
-                'feedbackcomment',
-            ],
-            'report_feedbackdashboard');
+        [
+            'assignmentname',
+            'duedate',
+            'datesubmitted',
+            'gradeddate',
+            'feedback',
+            'grade',
+            'emptycell',
+            'nosubmitteddate',
+            'feedbackturnitin',
+            'feedbackfile',
+            'feedbackcomment',
+        ],
+        'report_feedbackdashboard'
+    );
 
     $table = new html_table();
     $table->attributes['class'] = 'generaltable boxaligncenter';
@@ -308,35 +315,47 @@ function report_feedbackdashboard_create_student_table($course, $assignments, $t
                     // Turnitin feedback.
                     if (isset($turnitinfeedback[$v->iteminstance]) && $turnitinfeedback[$v->iteminstance]->feedback == "1") {
                         $feedbackitems[] = html_writer::link(
-                            new moodle_url('/mod/assign/view.php',
+                            new moodle_url(
+                                '/mod/assign/view.php',
                                 ['id' => $assignments[$v->iteminstance]->cm],
-                                'submissionstatus'),
+                                'submissionstatus'
+                            ),
                             get_string('feedbackturnitin', 'report_feedbackdashboard')
                         );
                     }
 
                     // Feedback files.
-                    if (isset($feedbackfiles[$v->iteminstance])
-                        && ($feedbackfiles[$v->iteminstance]->numfiles !== null
-                        && $feedbackfiles[$v->iteminstance]->numfiles !== "0")) {
-
+                    if (
+                        isset($feedbackfiles[$v->iteminstance]) &&
+                        (
+                            $feedbackfiles[$v->iteminstance]->numfiles !== null &&
+                            $feedbackfiles[$v->iteminstance]->numfiles !== "0"
+                        )
+                    ) {
                         $feedbackitems[] = html_writer::link(
-                            new moodle_url('/mod/assign/view.php',
+                            new moodle_url(
+                                '/mod/assign/view.php',
                                 ['id' => $assignments[$v->iteminstance]->cm],
-                                'feedback'),
+                                'feedback'
+                            ),
                             get_string('feedbackfile', 'report_feedbackdashboard')
                         );
                     }
 
                     // Comment feedback.
-                    if (isset($feedbackcomments[$v->iteminstance])
-                        && ($feedbackcomments[$v->iteminstance]->commenttext !== ''
-                        && $feedbackcomments[$v->iteminstance]->commenttext !== null)) {
-
+                    if (
+                        isset($feedbackcomments[$v->iteminstance]) &&
+                        (
+                            $feedbackcomments[$v->iteminstance]->commenttext !== '' &&
+                            $feedbackcomments[$v->iteminstance]->commenttext !== null
+                        )
+                    ) {
                         $feedbackitems[] = html_writer::link(
-                            new moodle_url('/mod/assign/view.php',
+                            new moodle_url(
+                                '/mod/assign/view.php',
                                 ['id' => $assignments[$v->iteminstance]->cm],
-                                'feedback'),
+                                'feedback'
+                            ),
                             get_string('feedbackcomment', 'report_feedbackdashboard')
                         );
                     }
@@ -402,12 +421,13 @@ function report_feedbackdashboard_create_tutor_table($course, $assignments) {
             'gradingreleased',
             'noassignments',
         ],
-        'report_feedbackdashboard');
+        'report_feedbackdashboard'
+    );
 
     $assigncount = 0;
     foreach ($assignments as $assignment) {
         if ($assignment->course == $course->id) {
-            $assigncount ++;
+            $assigncount++;
         }
     }
 
@@ -442,16 +462,18 @@ function report_feedbackdashboard_create_tutor_table($course, $assignments) {
         $cmid = $assignment->cm;
         $row = new html_table_row();
 
-        if ($assignment->visible == 0 ) {
+        if ($assignment->visible == 0) {
             $cell1 = new html_table_cell(
                 html_writer::link(
-                    new moodle_url('/mod/assign/view.php', ['id' => $cmid]), $assignment->name . $txt->hidden
+                    new moodle_url('/mod/assign/view.php', ['id' => $cmid]),
+                    $assignment->name . $txt->hidden
                 )
             );
         } else {
             $cell1 = new html_table_cell(
                 html_writer::link(
-                    new moodle_url('/mod/assign/view.php', ['id' => $cmid]), $assignment->name
+                    new moodle_url('/mod/assign/view.php', ['id' => $cmid]),
+                    $assignment->name
                 )
             );
         }
@@ -485,9 +507,11 @@ function report_feedbackdashboard_create_tutor_table($course, $assignments) {
         }
 
         // Grading due in n days (if assignment duedate has passed).
-        if ($assignment->duedate < $assignment->timenow &&
+        if (
+            $assignment->duedate < $assignment->timenow &&
             $assignment->gradingduedate > $assignment->timenow &&
-            $assignment->students != 0) {
+            $assignment->students != 0
+        ) {
             // Work out number of days due.
             $datediff = $assignment->timenow - $assignment->gradingduedate;
             $days = ltrim(round($datediff / (60 * 60 * 24)), "-");
@@ -503,10 +527,12 @@ function report_feedbackdashboard_create_tutor_table($course, $assignments) {
         }
 
         // Grades have been released, but their identities have not (student can't see grades).
-        if ($assignment->locked != 0 &&
+        if (
+            $assignment->locked != 0 &&
             $assignment->blindmarking == 1 &&
             $assignment->revealidentities == 0 &&
-            $assignment->students != 0) {
+            $assignment->students != 0
+        ) {
             $message = $txt->gradingreleasedidentities;
             $row->attributes['class'] = 'grading-action';
         }
@@ -577,13 +603,14 @@ function report_feedbackdashboard_get_student_dashboard($courses, $tutorcourses)
 
     foreach ($courses as $course) {
         $html .= html_writer::start_tag('div', ['class' => 'feedbackdashboard-course']);
-        $html .= html_writer::tag('h3',
+        $html .= html_writer::tag(
+            'h3',
             html_writer::link(
                 new moodle_url('/course/view.php', ['id' => $course->id]),
                 $course->fullname
             )
         );
-        $enddate = ($course->enddate > 0) ? date( "d/m/Y", $course->enddate) : '';
+        $enddate = ($course->enddate > 0) ? date("d/m/Y", $course->enddate) : '';
         $html .= html_writer::tag('p', $course->shortname . '<br />' .
             date('d/m/Y', $course->startdate) . ' - ' . $enddate);
 
@@ -610,7 +637,7 @@ function report_feedbackdashboard_get_student_dashboard($courses, $tutorcourses)
  */
 function report_feedbackdashboard_get_tutor_dashboard($courses, $studentcourses) {
     global $CFG;
-    require_once($CFG->dirroot.'/mod/assign/externallib.php');
+    require_once($CFG->dirroot . '/mod/assign/externallib.php');
 
     $html = '';
     if (count($courses) == 0) {
@@ -635,13 +662,14 @@ function report_feedbackdashboard_get_tutor_dashboard($courses, $studentcourses)
 
     foreach ($courses as $course) {
         $html .= html_writer::start_tag('div', ['class' => 'feedbackdashboard-course']);
-        $html .= html_writer::tag('h3',
+        $html .= html_writer::tag(
+            'h3',
             html_writer::link(
                 new moodle_url('/course/view.php', ['id' => $course->id]),
                 $course->fullname
             )
         );
-        $enddate = ($course->enddate > 0) ? date( "d/m/Y", $course->enddate) : '';
+        $enddate = ($course->enddate > 0) ? date("d/m/Y", $course->enddate) : '';
         $html .= html_writer::tag('p', $course->shortname . '<br />' .
             date('d/m/Y', $course->startdate) . ' - ' . $enddate);
 

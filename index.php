@@ -24,7 +24,7 @@
 
 require_once('../../config.php');
 require_login(null, false);
-require_once($CFG->dirroot .'/report/feedbackdashboard/lib.php');
+require_once($CFG->dirroot . '/report/feedbackdashboard/lib.php');
 
 if (isguestuser()) {
     throw new moodle_exception('viewfeedbackerror', 'report_feedbackdashboard');
