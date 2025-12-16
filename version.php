@@ -24,7 +24,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2023102400;
-$plugin->requires  = 2022112800;
+$plugin->version   = 2025121600;
+$plugin->requires  = 2024100700;
 $plugin->component = 'report_feedbackdashboard';
-$plugin->release = '4.1-r1';
+$plugin->release = '4.5-r1';
+$plugin->supported = [405, 501];
+$plugin->maturity  = MATURITY_STABLE;
