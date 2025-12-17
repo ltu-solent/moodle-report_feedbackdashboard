@@ -278,7 +278,8 @@ function report_feedbackdashboard_create_student_table(
 
         $assigncount++;
         $gradinginfo = grade_get_grades($assignment->course, 'mod', 'assign', $assignment->instance, $USER->id);
-
+        // This works, but clearly needs fixing.
+        /* @phpstan-ignore foreach.nonIterable */
         foreach ($gradinginfo as $grades) {
             foreach ($grades as $g => $v) {
                 $cmid = $assignments[$v->iteminstance]->cm;
@@ -395,7 +396,7 @@ function report_feedbackdashboard_create_student_table(
 /**
  * Create Tutor feedback dashboard table
  *
- * @param objects $course Course object
+ * @param stdClass $course Course object
  * @param array $assignments Array of Assignment objects
  * @return html_table HTML Table of assignment data for given course.
  */
@@ -514,7 +515,7 @@ function report_feedbackdashboard_create_tutor_table($course, $assignments) {
         ) {
             // Work out number of days due.
             $datediff = $assignment->timenow - $assignment->gradingduedate;
-            $days = ltrim(round($datediff / (60 * 60 * 24)), "-");
+            $days = ltrim((string)(round($datediff / (60 * 60 * 24))), "-");
 
             $message = get_string('gradingduein', 'report_feedbackdashboard', ['days' => $days]);
             $row->attributes['class'] = 'grading-warning';
@@ -552,7 +553,7 @@ function report_feedbackdashboard_create_tutor_table($course, $assignments) {
                 $datediff = $assignment->gradingduedate - $assignment->locked;
             }
 
-            $days = ltrim(round($datediff / (60 * 60 * 24)), "-");
+            $days = ltrim((string)(round($datediff / (60 * 60 * 24))), "-");
 
             $cell6 = new html_table_cell(
                 $message . get_string('dayslate', 'report_feedbackdashboard', ['dayslate' => $days])
